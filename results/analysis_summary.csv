@@ -1,0 +1,10 @@
+﻿filename,scenario,mode,duration_sec,total_samples,valid_gap_samples,invalid_gap_samples,gap_valid_percent,within_3_samples,within_3_sec_percent,average_signed_gap_sec,average_absolute_gap_sec,minimum_gap_sec,maximum_gap_sec,maximum_absolute_gap_sec,player_avg_speed_mps,ai_avg_speed_mps,rb_avg_multiplier,rb_min_multiplier,rb_max_multiplier,recovery_samples
+race_telemetry_20261202_232108_905.csv,normal,rubber_band,66.763,644,644,0,100.0,644,100.0,-0.263,0.494,-0.829,0.529,0.829,33.291,34.7,1.023,0.991,1.099,0
+race_telemetry_20261202_232655_314.csv,slow,rubber_band,47.148,451,448,3,99.33,400,89.29,2.086,2.086,0.0,6.126,6.126,26.903,27.725,0.809,0.8,1.0,0
+race_telemetry_20261202_233324_074.csv,fast,rubber_band,126.949,1215,1215,0,100.0,1215,100.0,-0.523,0.561,-0.922,0.481,0.922,33.646,35.381,1.028,1.0,1.127,0
+race_telemetry_20261202_234007_242.csv,variable,rubber_band,105.865,984,984,0,100.0,982,99.8,0.54,0.734,-0.73,3.006,3.006,30.387,31.953,0.931,0.8,1.069,0
+race_telemetry_20261202_234808_565.csv,stop_test,diagnostic,63.872,606,558,48,92.08,383,68.64,3.827,3.827,0.0,93.824,93.824,29.235,30.382,0.886,0.75,1.0,0
+race_telemetry_20261202_235507_255.csv,fast,baseline,122.685,1158,1158,0,100.0,1158,100.0,-1.733,1.773,-2.937,0.467,2.937,33.634,34.381,1.0,1.0,1.0,0
+race_telemetry_20261202_235934_027.csv,slow,baseline,67.448,647,647,0,100.0,66,10.2,7.768,7.768,0.0,16.346,16.346,27.623,34.2,1.0,1.0,1.0,0
+race_telemetry_20261203_000220_075.csv,normal,baseline,66.512,629,626,3,99.52,602,96.17,1.235,1.249,-0.275,6.174,6.174,32.101,34.046,1.0,1.0,1.0,0
+race_telemetry_20261203_000518_915.csv,variable,baseline,84.463,799,799,0,100.0,275,34.42,3.929,3.975,-0.412,18.478,18.478,29.424,34.386,1.0,1.0,1.0,0
