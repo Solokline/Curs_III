@@ -217,8 +217,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 460df12ff6887ac40bc81252d10e26d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   waypoints:
   - {fileID: 957922090}
   - {fileID: 685015451}
@@ -2606,6 +2606,7 @@ GameObject:
   - component: {fileID: 1161443571}
   - component: {fileID: 1161443572}
   - component: {fileID: 1161443573}
+  - component: {fileID: 1161443574}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -2638,8 +2639,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f01a9f9e15dc9ed4e8aa36dbc3240924, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   progressTracker: {fileID: 1161443573}
   playerVehicle: {fileID: 1362992202}
   aiVehicle: {fileID: 2095262292}
@@ -2659,8 +2660,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f00d02aa59071847b66f36cdfd6833d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   gapCalculator: {fileID: 1161443571}
   aiFollower: {fileID: 2095262295}
   targetGapSeconds: 0.5
@@ -2682,13 +2683,34 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a6503dee45fac4a40b48f5a4fb6ea81c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   circuit: {fileID: 147424686}
   player: {fileID: 1362992200}
   ai: {fileID: 2095262291}
   logProgress: 1
   debugLogInterval: 1
+--- !u!114 &1161443574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161443568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97fd36ab5f1328f43b6b3db225adce6e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  progressTracker: {fileID: 1161443573}
+  gapCalculator: {fileID: 1161443571}
+  rubberBandController: {fileID: 1161443572}
+  playerVehicle: {fileID: 1362992202}
+  aiVehicle: {fileID: 2095262292}
+  aiFollower: {fileID: 2095262295}
+  sampleInterval: 0.1
+  flushInterval: 1
+  startRecordingOnPlay: 1
 --- !u!1 &1169995216
 GameObject:
   m_ObjectHideFlags: 0
@@ -3400,8 +3422,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 032e2b99e3f25fd4793722763c795084, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &1362992202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3412,8 +3434,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 32fb897e5858f19479cc2885e468f9e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   acceleration: 15
   maxSpeed: 35
   maxReverseSpeed: 8
@@ -4708,8 +4730,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 32fb897e5858f19479cc2885e468f9e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   acceleration: 20
   maxSpeed: 45
   maxReverseSpeed: 8
@@ -4777,8 +4799,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 61759ec0af1ffe744b8e7a272505b70a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   circuit: {fileID: 147424686}
   vehicle: {fileID: 2095262292}
   lookAheadDistance: 7.5

@@ -144,10 +144,16 @@ namespace GameAI.AI
         // Множитель скорости, задаваемый системой Rubber Banding
         private float rubberBandSpeedMultiplier = 1f;
 
+        private float desiredSpeedMps;
+
         /// <summary>
         /// Текущий множитель скорости бота
         /// </summary>
         public float CurrentRubberBandSpeedMultiplier => rubberBandSpeedMultiplier;
+
+        public float DesiredSpeedMps => desiredSpeedMps;
+
+        public bool IsRecovering => isRecovering;
 
         /// <summary>
         /// Устанавливает внешний множитель скорости
@@ -198,7 +204,7 @@ namespace GameAI.AI
         private void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
-
+            desiredSpeedMps = 0f;
             // Обновление времени ожидания между попытками восстановления
             if (recoveryCooldownTimer > 0f)
             {
@@ -359,6 +365,7 @@ namespace GameAI.AI
                 blockedTimer = 0f;
             }
 
+            desiredSpeedMps = desiredSpeed;
             float speedError = desiredSpeed - currentSpeed;
 
             // Компенсация воздушного сопротивления (Rigidbody.drag), чтобы бот точно держал целевую скорость
