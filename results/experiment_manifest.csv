@@ -1,0 +1,10 @@
+﻿filename,scenario,mode,include_in_comparison
+race_telemetry_20261202_232108_905.csv,normal,rubber_band,1
+race_telemetry_20261202_232655_314.csv,slow,rubber_band,1
+race_telemetry_20261202_233324_074.csv,fast,rubber_band,1
+race_telemetry_20261202_234007_242.csv,variable,rubber_band,1
+race_telemetry_20261202_234808_565.csv,stop_test,diagnostic,0
+race_telemetry_20261202_235507_255.csv,fast,baseline,1
+race_telemetry_20261202_235934_027.csv,slow,baseline,1
+race_telemetry_20261203_000220_075.csv,normal,baseline,1
+race_telemetry_20261203_000518_915.csv,variable,baseline,1
