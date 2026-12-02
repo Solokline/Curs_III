@@ -19,19 +19,19 @@ namespace GameAI.Race
         [Header("Rubber Band Settings")]
 
         [SerializeField, Min(0.1f)]
-        private float targetGapSeconds = 3f;
+        private float targetGapSeconds = 0.5f;
 
         [SerializeField, Min(0.001f)]
-        private float correctionGain = 0.08f;
+        private float correctionGain = 0.30f;
 
         [SerializeField, Range(0f, 0.5f)]
         private float maxSpeedReduction = 0.20f;
 
         [SerializeField, Range(0f, 0.5f)]
-        private float maxSpeedBoost = 0.20f;
+        private float maxSpeedBoost = 0.25f;
 
         [SerializeField, Min(0.01f)]
-        private float multiplierChangeRate = 0.35f;
+        private float multiplierChangeRate = 0.55f;
 
         [Header("Low Speed Fallback")]
 
@@ -116,7 +116,7 @@ namespace GameAI.Race
                 {
                     float excessGap = Mathf.Abs(timeGap) - targetGapSeconds;
 
-                    float boost = Mathf.Min(maxSpeedBoost,excessGap * correctionGain);
+                    float boost = Mathf.Min(maxSpeedBoost, excessGap * correctionGain);
 
                     targetMultiplier = 1f + boost;
                 }

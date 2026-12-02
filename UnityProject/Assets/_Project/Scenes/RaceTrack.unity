@@ -180,7 +180,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 957922090}
@@ -506,7 +506,6 @@ GameObject:
   - component: {fileID: 405726968}
   - component: {fileID: 405726971}
   - component: {fileID: 405726970}
-  - component: {fileID: 405726969}
   m_Layer: 0
   m_Name: Road_05
   m_TagString: Untagged
@@ -522,34 +521,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 405726967}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.92387956, z: 0, w: 0.38268343}
+  m_LocalRotation: {x: -0, y: -0.92387956, z: -0, w: 0.38268343}
   m_LocalPosition: {x: -28, y: 0, z: 12}
   m_LocalScale: {x: 8, y: 0.2, z: 17}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: -135, z: 0}
---- !u!65 &405726969
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 405726967}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &405726970
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -747,7 +725,6 @@ GameObject:
   - component: {fileID: 521102693}
   - component: {fileID: 521102696}
   - component: {fileID: 521102695}
-  - component: {fileID: 521102694}
   m_Layer: 0
   m_Name: Road_04
   m_TagString: Untagged
@@ -763,34 +740,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 521102692}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 16}
-  m_LocalScale: {x: 8, y: 0.2, z: 48.5}
+  m_LocalScale: {x: 8, y: 0.2, z: 48.500004}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
---- !u!65 &521102694
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 521102692}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &521102695
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1328,8 +1284,8 @@ Transform:
   m_GameObject: {fileID: 677865624}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16, y: 0.12, z: -16}
-  m_LocalScale: {x: 0.25, y: 0.03, z: 7.6}
+  m_LocalPosition: {x: -32, y: 0.12, z: -32}
+  m_LocalScale: {x: 0.5, y: 0.03, z: 15.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1041704497}
@@ -1426,7 +1382,6 @@ GameObject:
   - component: {fileID: 712930491}
   - component: {fileID: 712930494}
   - component: {fileID: 712930493}
-  - component: {fileID: 712930492}
   m_Layer: 0
   m_Name: Road_07
   m_TagString: Untagged
@@ -1442,34 +1397,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 712930490}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.92387956, z: 0, w: 0.38268343}
+  m_LocalRotation: {x: -0, y: 0.92387956, z: -0, w: 0.38268343}
   m_LocalPosition: {x: -28, y: 0, z: -12}
   m_LocalScale: {x: 8, y: 0.2, z: 17}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: 135, z: 0}
---- !u!65 &712930492
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 712930490}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &712930493
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2157,7 +2091,6 @@ GameObject:
   - component: {fileID: 985261823}
   - component: {fileID: 985261826}
   - component: {fileID: 985261825}
-  - component: {fileID: 985261824}
   m_Layer: 0
   m_Name: Road_01
   m_TagString: Untagged
@@ -2173,34 +2106,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 985261822}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.38268343, z: 0, w: 0.92387956}
+  m_LocalRotation: {x: -0, y: 0.38268343, z: -0, w: 0.92387956}
   m_LocalPosition: {x: 28, y: 0, z: -12}
   m_LocalScale: {x: 8, y: 0.2, z: 17}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: 45, z: 0}
---- !u!65 &985261824
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 985261822}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &985261825
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2363,16 +2275,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1593409673}
-  - {fileID: 985261823}
-  - {fileID: 1439673327}
-  - {fileID: 1175263644}
-  - {fileID: 521102693}
-  - {fileID: 405726968}
-  - {fileID: 1330348880}
-  - {fileID: 712930491}
   - {fileID: 1233225934}
   - {fileID: 677865625}
+  - {fileID: 1650160952}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1041777464
@@ -2698,6 +2603,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1161443569}
+  - component: {fileID: 1161443571}
+  - component: {fileID: 1161443572}
+  - component: {fileID: 1161443573}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -2720,6 +2628,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1161443571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161443568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f01a9f9e15dc9ed4e8aa36dbc3240924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  progressTracker: {fileID: 1161443573}
+  playerVehicle: {fileID: 1362992202}
+  aiVehicle: {fileID: 2095262292}
+  minimumMovingSpeed: 2
+  zeroGapThreshold: 0.5
+  speedSmoothingTime: 0.5
+  gapSmoothingTime: 0.5
+  logGap: 1
+  debugLogInterval: 1
+--- !u!114 &1161443572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161443568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f00d02aa59071847b66f36cdfd6833d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gapCalculator: {fileID: 1161443571}
+  aiFollower: {fileID: 2095262295}
+  targetGapSeconds: 0.5
+  correctionGain: 0.3
+  maxSpeedReduction: 0.2
+  maxSpeedBoost: 0.25
+  multiplierChangeRate: 0.55
+  fallbackDistanceThreshold: 8
+  stoppedPlayerSpeedReduction: 0.25
+  logController: 1
+  debugLogInterval: 1
+--- !u!114 &1161443573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161443568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6503dee45fac4a40b48f5a4fb6ea81c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  circuit: {fileID: 147424686}
+  player: {fileID: 1362992200}
+  ai: {fileID: 2095262291}
+  logProgress: 1
+  debugLogInterval: 1
 --- !u!1 &1169995216
 GameObject:
   m_ObjectHideFlags: 0
@@ -2836,7 +2805,6 @@ GameObject:
   - component: {fileID: 1175263644}
   - component: {fileID: 1175263647}
   - component: {fileID: 1175263646}
-  - component: {fileID: 1175263645}
   m_Layer: 0
   m_Name: Road_03
   m_TagString: Untagged
@@ -2852,34 +2820,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1175263643}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.38268343, z: 0, w: 0.92387956}
+  m_LocalRotation: {x: -0, y: -0.38268343, z: -0, w: 0.92387956}
   m_LocalPosition: {x: 28, y: 0, z: 12}
   m_LocalScale: {x: 8, y: 0.2, z: 17}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: -45, z: 0}
---- !u!65 &1175263645
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1175263643}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1175263646
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3070,7 +3017,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 271075144}
@@ -3226,7 +3173,6 @@ GameObject:
   - component: {fileID: 1330348880}
   - component: {fileID: 1330348883}
   - component: {fileID: 1330348882}
-  - component: {fileID: 1330348881}
   m_Layer: 0
   m_Name: Road_06
   m_TagString: Untagged
@@ -3242,34 +3188,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1330348879}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
   m_LocalPosition: {x: -32, y: 0, z: 0}
   m_LocalScale: {x: 8, y: 0.2, z: 16.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!65 &1330348881
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1330348879}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1330348882
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3454,7 +3379,7 @@ Transform:
   m_GameObject: {fileID: 1362992199}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -14, y: 0.65, z: -16}
+  m_LocalPosition: {x: -37.16, y: 0.65, z: -35.68}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3492,11 +3417,12 @@ MonoBehaviour:
   acceleration: 15
   maxSpeed: 35
   maxReverseSpeed: 8
-  brakeDeceleration: 22
+  brakeDeceleration: 25
   rollingResistance: 0.2
-  maxSteerDegreesPerSecond: 100
-  steeringReferenceSpeed: 6
-  lateralGrip: 5
+  maxSteerDegreesPerSecond: 115
+  steeringReferenceSpeed: 5
+  lateralGrip: 10
+  angularResponsiveness: 25
 --- !u!65 &1362992203
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3504,7 +3430,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1362992199}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 1bf11100cccc98742b03f3b64c752a9a, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -3631,7 +3557,7 @@ Transform:
   m_GameObject: {fileID: 1368410862}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 65, z: -16}
+  m_LocalPosition: {x: 0, y: 65, z: -0.96}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3679,7 +3605,6 @@ GameObject:
   - component: {fileID: 1439673327}
   - component: {fileID: 1439673330}
   - component: {fileID: 1439673329}
-  - component: {fileID: 1439673328}
   m_Layer: 0
   m_Name: Road_02
   m_TagString: Untagged
@@ -3695,34 +3620,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1439673326}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 32, y: 0, z: 0}
   m_LocalScale: {x: 8, y: 0.2, z: 16.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1439673328
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1439673326}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1439673329
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3907,7 +3811,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.11, z: 0}
-  m_LocalScale: {x: 10, y: 1, z: 10}
+  m_LocalScale: {x: 20, y: 1, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1888914190}
@@ -3995,7 +3899,6 @@ GameObject:
   - component: {fileID: 1593409673}
   - component: {fileID: 1593409676}
   - component: {fileID: 1593409675}
-  - component: {fileID: 1593409674}
   m_Layer: 0
   m_Name: Road_00
   m_TagString: Untagged
@@ -4011,34 +3914,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1593409672}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: -16}
-  m_LocalScale: {x: 8, y: 0.2, z: 48.5}
+  m_LocalScale: {x: 8, y: 0.2, z: 48.500004}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1041704497}
+  m_Father: {fileID: 1650160952}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
---- !u!65 &1593409674
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1593409672}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1593409675
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4172,6 +4054,67 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1648756893}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1650160951
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1650160952}
+  - component: {fileID: 1650160953}
+  m_Layer: 0
+  m_Name: Road
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1650160952
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1650160951}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 1, z: 2}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1593409673}
+  - {fileID: 985261823}
+  - {fileID: 1439673327}
+  - {fileID: 1175263644}
+  - {fileID: 521102693}
+  - {fileID: 405726968}
+  - {fileID: 1330348880}
+  - {fileID: 712930491}
+  m_Father: {fileID: 1041704497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1650160953
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1650160951}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 73, y: 0.2, z: 40}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1667489961
 GameObject:
   m_ObjectHideFlags: 0
@@ -4307,37 +4250,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 147424685}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1711683231
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1711683232}
-  m_Layer: 0
-  m_Name: Waypoints
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1711683232
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1711683231}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1888914189
 GameObject:
@@ -4775,7 +4687,7 @@ Transform:
   m_GameObject: {fileID: 2095262290}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -22, y: 0.65, z: -16}
+  m_LocalPosition: {x: -37.33, y: 0.65, z: -28.28}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4798,14 +4710,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32fb897e5858f19479cc2885e468f9e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  acceleration: 15
-  maxSpeed: 12
+  acceleration: 20
+  maxSpeed: 45
   maxReverseSpeed: 8
-  brakeDeceleration: 22
+  brakeDeceleration: 25
   rollingResistance: 0.2
-  maxSteerDegreesPerSecond: 100
-  steeringReferenceSpeed: 6
-  lateralGrip: 5
+  maxSteerDegreesPerSecond: 140
+  steeringReferenceSpeed: 5
+  lateralGrip: 13.5
+  angularResponsiveness: 25
 --- !u!65 &2095262293
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4813,7 +4726,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2095262290}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 1bf11100cccc98742b03f3b64c752a9a, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -4868,28 +4781,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   circuit: {fileID: 147424686}
   vehicle: {fileID: 2095262292}
-  lookAheadDistance: 5.5
+  lookAheadDistance: 7.5
+  lookAheadSpeedFactor: 0.35
+  maxLookAheadDistance: 22
   wheelBase: 2.5
   maxSteeringAngle: 35
-  cruiseSpeed: 14
-  cornerSpeed: 7
-  speedResponseRange: 4
-  testThrottle: 0.75
+  cruiseSpeed: 35.5
+  cornerSpeed: 33
+  speedResponseRange: 3
+  testThrottle: 1
+  cornerBrakingMargin: 0.75
+  cornerApexBuffer: 2
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
   sensorRadius: 0.45
-  sensorHeight: 0.55
+  sensorHeight: 0
   sensorForwardOffset: 2.4
   sensorSideOffset: 0.55
   minSensorDistance: 3.5
-  maxSensorDistance: 7
-  sensorSpeedFactor: 0.25
+  maxSensorDistance: 18
+  sensorSpeedFactor: 0.4
+  avoidanceSteerStrength: 0.45
+  overtakeLateralOffset: 4.5
   enableReverseRecovery: 1
-  stuckSpeedThreshold: 0.35
-  stuckTime: 1.5
-  reverseDuration: 0.8
+  stuckSpeedThreshold: 0.5
+  stuckTime: 1.2
+  reverseDuration: 1.6
   recoveryBrake: 0.75
+  minimumReverseDistance: 1.5
+  recoveryCooldown: 2.5
   showGizmos: 1
 --- !u!1 &2101215169
 GameObject:
@@ -5109,7 +5030,6 @@ SceneRoots:
   - {fileID: 1977573712}
   - {fileID: 1888914190}
   - {fileID: 1041704497}
-  - {fileID: 1711683232}
   - {fileID: 1120199321}
   - {fileID: 1161443569}
   - {fileID: 147424685}

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using GameAI.Track;
 using GameAI.Vehicles;
@@ -9,7 +8,17 @@ namespace GameAI.AI
     [RequireComponent(typeof(VehicleController))]
     public sealed class WaypointFollower : MonoBehaviour
     {
-        private bool recoveryFailedForCurrentObstacle;
+        private struct ObstacleInfo
+        {
+            public bool detected;
+            public bool playerAhead;
+            public bool leftHit;
+            public bool centerHit;
+            public bool rightHit;
+            public float closestDistance;
+            public float obstacleForwardSpeed;
+            public Transform obstacleTransform;
+        }
 
         [Header("References")]
 
@@ -22,7 +31,13 @@ namespace GameAI.AI
         [Header("Pure Pursuit Settings")]
 
         [SerializeField, Min(0.5f)]
-        private float lookAheadDistance = 5.5f;
+        private float lookAheadDistance = 7.5f;
+
+        [SerializeField, Min(0f)]
+        private float lookAheadSpeedFactor = 0.35f;
+
+        [SerializeField, Min(1f)]
+        private float maxLookAheadDistance = 22f;
 
         [SerializeField, Min(0.1f)]
         private float wheelBase = 2.5f;
@@ -33,16 +48,22 @@ namespace GameAI.AI
         [Header("Speed Control")]
 
         [SerializeField, Min(1f)]
-        private float cruiseSpeed = 14f;
+        private float cruiseSpeed = 35.5f;
 
         [SerializeField, Min(1f)]
-        private float cornerSpeed = 9f;
+        private float cornerSpeed = 33f;
 
         [SerializeField, Min(0.1f)]
-        private float speedResponseRange = 4f;
+        private float speedResponseRange = 3f;
 
         [SerializeField, Range(0f, 1f)]
-        private float testThrottle = 0.75f;
+        private float testThrottle = 1f;
+
+        [SerializeField, Range(0.2f, 1f)]
+        private float cornerBrakingMargin = 0.75f;
+
+        [SerializeField, Min(0f)]
+        private float cornerApexBuffer = 2f;
 
         [Header("Obstacle Detection")]
 
@@ -50,25 +71,31 @@ namespace GameAI.AI
         private LayerMask obstacleMask = ~0;
 
         [SerializeField, Min(0.1f)]
-        private float sensorRadius = 0.25f;
+        private float sensorRadius = 0.45f;
 
-        [SerializeField, Min(0.1f)]
-        private float sensorHeight = 0.25f;
+        [SerializeField]
+        private float sensorHeight = 0f;
 
         [SerializeField, Min(0f)]
         private float sensorForwardOffset = 2.4f;
 
         [SerializeField, Min(0.1f)]
-        private float sensorSideOffset = 0.7f;
+        private float sensorSideOffset = 0.55f;
 
         [SerializeField, Min(0.1f)]
-        private float minSensorDistance = 2.5f;
+        private float minSensorDistance = 3.5f;
 
         [SerializeField, Min(0.1f)]
-        private float maxSensorDistance = 4.5f;
+        private float maxSensorDistance = 18f;
 
         [SerializeField, Min(0f)]
-        private float sensorSpeedFactor = 0.12f;
+        private float sensorSpeedFactor = 0.4f;
+
+        [SerializeField, Range(0f, 1f)]
+        private float avoidanceSteerStrength = 0.45f;
+
+        [SerializeField, Min(0f)]
+        private float overtakeLateralOffset = 4.5f;
 
         [Header("Recovery")]
 
@@ -76,16 +103,16 @@ namespace GameAI.AI
         private bool enableReverseRecovery = true;
 
         [SerializeField, Min(0.1f)]
-        private float stuckSpeedThreshold = 0.35f;
+        private float stuckSpeedThreshold = 0.5f;
 
         [SerializeField, Min(0.1f)]
-        private float stuckTime = 1.5f;
+        private float stuckTime = 1.2f;
 
         [SerializeField, Min(0.1f)]
-        private float reverseDuration = 1.8f;
+        private float reverseDuration = 1.6f;
 
         [SerializeField, Range(0f, 1f)]
-        private float recoveryBrake = 0.65f;
+        private float recoveryBrake = 0.75f;
 
         [SerializeField, Min(0.1f)]
         private float minimumReverseDistance = 1.5f;
@@ -104,6 +131,10 @@ namespace GameAI.AI
         private float blockedTimer;
         private float recoveryTimer;
         private float recoveryCooldownTimer;
+        private float recoverySteering;
+
+        private float currentOvertakeOffset;
+        private float overtakeHoldTimer;
 
         private Vector3 recoveryStartPosition;
         private Vector3 recoveryStartForward;
@@ -123,7 +154,7 @@ namespace GameAI.AI
         /// </summary>
         public void SetRubberBandSpeedMultiplier(float multiplier)
         {
-            rubberBandSpeedMultiplier = Mathf.Clamp(multiplier,0.75f,1.25f);
+            rubberBandSpeedMultiplier = Mathf.Clamp(multiplier, 0.75f, 1.25f);
         }
 
         private void Awake()
@@ -164,24 +195,58 @@ namespace GameAI.AI
             }
         }
 
-        private void Update()
+        private void FixedUpdate()
         {
+            float dt = Time.fixedDeltaTime;
+
             // Обновление времени ожидания между попытками восстановления
             if (recoveryCooldownTimer > 0f)
             {
-                recoveryCooldownTimer = Mathf.Max(0f,recoveryCooldownTimer - Time.deltaTime);
+                recoveryCooldownTimer = Mathf.Max(0f, recoveryCooldownTimer - dt);
             }
 
-            // Если выполняется восстановление,
-            // обычная навигация временно отключается
+            // Если выполняется восстановление, обычная навигация временно отключается
             if (isRecovering)
             {
-                UpdateRecovery();
+                UpdateRecovery(dt);
                 return;
             }
 
-            // Получение целевой точки маршрута.
-            if (!TryGetLookAheadPoint(transform.position,lookAheadDistance,out currentTarget))
+            float currentSpeed = Mathf.Max(0f, vehicle.ForwardSpeedMps);
+
+            // Поиск ближайшей проекции на маршрут
+            if (!TryFindNearestPointOnCircuit(
+                transform.position,
+                out int nearestSegment,
+                out float nearestT,
+                out Vector3 nearestRoutePoint,
+                out Vector3 nearestRouteRight))
+            {
+                vehicle.SetInput(0f, 0f, 1f, false);
+                hasTarget = false;
+                return;
+            }
+
+            // Проверка препятствий (других автомобилей) для своевременного перестроения на обгон
+            float sensorDistance = GetCurrentSensorDistance();
+            ObstacleInfo obstacle = DetectObstacle(sensorDistance);
+
+            UpdateOvertakeOffset(obstacle, nearestRoutePoint, nearestRouteRight, dt);
+
+            // Адаптивный Look Ahead в зависимости от текущей скорости
+            float effectiveLookAhead = Mathf.Clamp(
+                lookAheadDistance + currentSpeed * lookAheadSpeedFactor,
+                Mathf.Min(lookAheadDistance, maxLookAheadDistance),
+                Mathf.Max(lookAheadDistance, maxLookAheadDistance)
+            );
+
+            if (!TrySamplePointAhead(
+                nearestSegment,
+                nearestT,
+                effectiveLookAhead,
+                transform.position.y,
+                currentOvertakeOffset,
+                out currentTarget))
             {
                 vehicle.SetInput(0f, 0f, 1f, false);
                 hasTarget = false;
@@ -192,155 +257,357 @@ namespace GameAI.AI
 
             // Перевод целевой точки в локальные координаты автомобиля
             Vector3 localTarget = transform.InverseTransformPoint(currentTarget);
+            localTarget.y = 0f;
 
             float distanceSquared = localTarget.sqrMagnitude;
-
             if (distanceSquared < 0.01f)
             {
                 vehicle.SetInput(0f, 0f, 0f, false);
                 return;
             }
 
-            // Pure Pursuit: расчёт кривизны траектории
-            float curvature = 2f * localTarget.x / distanceSquared;
+            // Pure Pursuit с согласованием с угловой скоростью VehicleController
+            bool targetBehind = localTarget.z <= 0.1f;
+            float steering;
 
-            // Расчёт требуемого угла поворота
-            float steeringAngle = Mathf.Atan(wheelBase * curvature) * Mathf.Rad2Deg;
-
-            float steering = Mathf.Clamp(steeringAngle / maxSteeringAngle, -1f, 1f);
-
-            // Проверка препятствий
-            if (TryDetectObstacle(out bool playerAhead))
+            if (targetBehind)
             {
-                // Перед другой машиной прекращаем разгон
-                vehicle.SetInput(steering,0f,1f,false);
+                steering = localTarget.x >= 0f ? 1f : -1f;
+            }
+            else
+            {
+                float curvature = 2f * localTarget.x / distanceSquared;
+                float steeringAngleRad = Mathf.Atan(wheelBase * curvature);
+                float maxSteeringAngleRad = maxSteeringAngle * Mathf.Deg2Rad;
+                float clampedCurvature = Mathf.Tan(Mathf.Clamp(steeringAngleRad, -maxSteeringAngleRad, maxSteeringAngleRad)) / wheelBase;
 
-                // Если впереди игрок, ждём освобождения дороги
-                if (playerAhead)
-                {
-                    blockedTimer = 0f;
-                    return;
-                }
+                float effectiveSpeed = Mathf.Max(currentSpeed, vehicle.SteeringReferenceSpeed);
+                float maxYawRateRad = Mathf.Max(0.1f, vehicle.MaxSteerDegreesPerSecond * Mathf.Deg2Rad);
 
-                // Не повторяем неудачную попытку восстановления,
-                // пока препятствие не исчезнет
-                if (recoveryFailedForCurrentObstacle)
-                {
-                    blockedTimer = 0f;
-                    return;
-                }
-
-                // Таймер работает только при фактической остановке
-                if (vehicle.SpeedMps < stuckSpeedThreshold)
-                {
-                    blockedTimer += Time.deltaTime;
-                }
-                else
-                {
-                    blockedTimer = 0f;
-                }
-
-                // Запускаем восстановление после остановки.
-                if (enableReverseRecovery && recoveryCooldownTimer <= 0f && blockedTimer >= stuckTime)
-                {
-                    StartRecovery();
-                }
-
-                return;
+                steering = Mathf.Clamp((effectiveSpeed * clampedCurvature) / maxYawRateRad, -1f, 1f);
             }
 
-            // Препятствий нет — сбрасываем таймер и флаг восстановления
-            blockedTimer = 0f;
-            recoveryFailedForCurrentObstacle = false;
-            // Препятствий нет — сбрасываем таймер
-            blockedTimer = 0f;
+            // Предиктивный расчёт скорости с учётом предстоящих поворотов и тормозного пути
+            float plannedCornerSpeed = CalculateUpcomingCornerSpeed(nearestSegment, nearestT, currentSpeed);
 
-            // Определение интенсивности поворота
-            float turnAmount = Mathf.InverseLerp(0.15f, 0.75f, Mathf.Abs(steering));
+            // Лёгкое снижение скорости при сильном повороте руля
+            float turnAmount = Mathf.InverseLerp(0.35f, 0.95f, Mathf.Abs(steering));
+            float immediateCornerSpeed = Mathf.Lerp(cruiseSpeed, cornerSpeed, turnAmount);
 
-            float baseDesiredSpeed = Mathf.Lerp(cruiseSpeed,cornerSpeed,turnAmount);
+            float baseDesiredSpeed = Mathf.Min(plannedCornerSpeed, immediateCornerSpeed);
 
-            float desiredSpeed = baseDesiredSpeed * rubberBandSpeedMultiplier;
+            // Если автомобиль развёрнут против маршрута — сбрасываем скорость для компактного разворота
+            if (targetBehind)
+            {
+                baseDesiredSpeed = Mathf.Min(baseDesiredSpeed, 7f);
+            }
 
-            float currentSpeed = Mathf.Max(0f, vehicle.ForwardSpeedMps);
+            float desiredSpeed = Mathf.Min(vehicle.MaxSpeed, baseDesiredSpeed * rubberBandSpeedMultiplier);
+
+            // Реакция на препятствие прямо перед бампером
+            if (obstacle.detected)
+            {
+                const float emergencyStopDistance = 2.2f;
+                const float cautionDistance = 4.8f;
+
+                if (obstacle.leftHit && !obstacle.rightHit)
+                {
+                    steering = Mathf.Clamp(steering + avoidanceSteerStrength, -1f, 1f);
+                }
+                else if (obstacle.rightHit && !obstacle.leftHit)
+                {
+                    steering = Mathf.Clamp(steering - avoidanceSteerStrength, -1f, 1f);
+                }
+
+                if (obstacle.closestDistance <= emergencyStopDistance && obstacle.centerHit)
+                {
+                    vehicle.SetInput(steering, 0f, 1f, false);
+
+                    if (obstacle.playerAhead)
+                    {
+                        blockedTimer = 0f;
+                        return;
+                    }
+
+                    UpdateStuckTimer(dt, localTarget, nearestRoutePoint);
+                    return;
+                }
+
+                // Снижаем скорость только если препятствие действительно вплотную и перекрывает траекторию
+                if (obstacle.closestDistance < cautionDistance && obstacle.centerHit)
+                {
+                    float clearanceFactor = Mathf.InverseLerp(emergencyStopDistance, cautionDistance, obstacle.closestDistance);
+                    float safeFollowSpeed = Mathf.Lerp(
+                        Mathf.Max(0f, obstacle.obstacleForwardSpeed - 1f),
+                        desiredSpeed,
+                        clearanceFactor
+                    );
+
+                    desiredSpeed = Mathf.Min(desiredSpeed, safeFollowSpeed);
+                }
+            }
+
+            // Детекция застревания (например, если бот упёрся в барьер после столкновения)
+            if (!obstacle.playerAhead && desiredSpeed > 2f && vehicle.SpeedMps < stuckSpeedThreshold)
+            {
+                UpdateStuckTimer(dt, localTarget, nearestRoutePoint);
+                if (isRecovering)
+                    return;
+            }
+            else if (vehicle.SpeedMps >= stuckSpeedThreshold * 1.5f)
+            {
+                blockedTimer = 0f;
+            }
 
             float speedError = desiredSpeed - currentSpeed;
 
+            // Компенсация воздушного сопротивления (Rigidbody.drag), чтобы бот точно держал целевую скорость
+            float dragFeedforward = (speedError > -0.25f && vehicle.Acceleration > 0.1f)
+                ? (vehicle.LinearDrag * currentSpeed) / vehicle.Acceleration
+                : 0f;
+
             // Расчёт управляющего воздействия газа
-            float throttle = Mathf.Clamp01(speedError / speedResponseRange) * testThrottle;
+            float throttle = Mathf.Clamp01(speedError / speedResponseRange + dragFeedforward) * testThrottle;
 
             // Расчёт управляющего воздействия тормоза
-            float brake = speedError < -0.25f ? Mathf.Clamp01(-speedError / speedResponseRange) : 0f;
+            float brake = speedError < -0.5f ? Mathf.Clamp01(-speedError / speedResponseRange) : 0f;
 
-            // Обычное движение
-            // Задний ход разрешается только в режиме Recovery
-            vehicle.SetInput(steering,throttle,brake,false);
+            // Обычное движение (задний ход разрешается только в режиме Recovery)
+            vehicle.SetInput(steering, throttle, brake, false);
+        }
+
+        private void UpdateOvertakeOffset(
+            ObstacleInfo obstacle,
+            Vector3 nearestRoutePoint,
+            Vector3 nearestRouteRight,
+            float dt)
+        {
+            if (obstacle.detected && overtakeLateralOffset > 0.01f)
+            {
+                float targetOffset;
+
+                if (obstacle.obstacleTransform != null)
+                {
+                    Vector3 toObstacle = Flatten(obstacle.obstacleTransform.position) - Flatten(nearestRoutePoint);
+                    float obstacleSideOnTrack = Vector3.Dot(toObstacle, nearestRouteRight);
+
+                    // Если соперник правее центра дороги — обгоняем слева, и наоборот
+                    targetOffset = obstacleSideOnTrack >= 0f ? -overtakeLateralOffset : overtakeLateralOffset;
+                }
+                else if (obstacle.leftHit && !obstacle.rightHit)
+                {
+                    targetOffset = overtakeLateralOffset;
+                }
+                else
+                {
+                    targetOffset = -overtakeLateralOffset;
+                }
+
+                currentOvertakeOffset = Mathf.MoveTowards(currentOvertakeOffset, targetOffset, 18f * dt);
+                overtakeHoldTimer = 0.8f;
+            }
+            else if (overtakeHoldTimer > 0f)
+            {
+                overtakeHoldTimer -= dt;
+            }
+            else
+            {
+                currentOvertakeOffset = Mathf.MoveTowards(currentOvertakeOffset, 0f, 5f * dt);
+            }
+        }
+
+        private void UpdateStuckTimer(float dt, Vector3 localTarget, Vector3 nearestRoutePoint)
+        {
+            if (vehicle.SpeedMps < stuckSpeedThreshold)
+            {
+                blockedTimer += dt;
+            }
+            else
+            {
+                blockedTimer = 0f;
+            }
+
+            if (enableReverseRecovery && recoveryCooldownTimer <= 0f && blockedTimer >= stuckTime)
+            {
+                StartRecovery(localTarget, nearestRoutePoint);
+            }
+        }
+
+        private float GetCurrentSensorDistance()
+        {
+            float speed = vehicle != null ? vehicle.SpeedMps : 0f;
+            return Mathf.Clamp(
+                minSensorDistance + speed * sensorSpeedFactor,
+                minSensorDistance,
+                maxSensorDistance
+            );
+        }
+
+        /// <summary>
+        /// Вычисляет безопасную скорость с учётом предстоящих поворотов на дистанции торможения
+        /// </summary>
+        private float CalculateUpcomingCornerSpeed(int startSegment, float startT, float currentSpeed)
+        {
+            int pointCount = circuit.WaypointCount;
+            int segmentCount = circuit.IsClosedLoop ? pointCount : pointCount - 1;
+
+            if (segmentCount < 2)
+                return cruiseSpeed;
+
+            Transform segStartWp = circuit.GetWaypoint(startSegment);
+            Transform segEndWp = circuit.GetWaypoint(startSegment + 1);
+            if (segStartWp == null || segEndWp == null)
+                return cruiseSpeed;
+
+            Vector3 currentPoint = Vector3.Lerp(Flatten(segStartWp.position), Flatten(segEndWp.position), startT);
+
+            float effectiveBrake = Mathf.Max(1f, vehicle.BrakeDeceleration * cornerBrakingMargin);
+            float previewDistance = Mathf.Max(25f, (currentSpeed * currentSpeed) / (2f * effectiveBrake) + 12f);
+
+            float distanceTraveled = 0f;
+            float plannedSpeed = cruiseSpeed;
+            int currentSegment = startSegment;
+
+            for (int step = 0; step < segmentCount; step++)
+            {
+                int nextVertexIndex = currentSegment + 1;
+                if (!circuit.IsClosedLoop && nextVertexIndex >= pointCount - 1)
+                    break;
+
+                Transform prevWp = circuit.GetWaypoint(currentSegment);
+                Transform vertexWp = circuit.GetWaypoint(nextVertexIndex);
+                Transform nextWp = circuit.GetWaypoint(nextVertexIndex + 1);
+
+                if (prevWp == null || vertexWp == null || nextWp == null)
+                    break;
+
+                Vector3 prevPos = Flatten(prevWp.position);
+                Vector3 vertexPos = Flatten(vertexWp.position);
+                Vector3 nextPos = Flatten(nextWp.position);
+
+                distanceTraveled += Vector3.Distance(currentPoint, vertexPos);
+
+                Vector3 incoming = vertexPos - prevPos;
+                Vector3 outgoing = nextPos - vertexPos;
+
+                if (incoming.sqrMagnitude > 0.0001f && outgoing.sqrMagnitude > 0.0001f)
+                {
+                    float turnAngle = Vector3.Angle(incoming, outgoing);
+                    if (turnAngle > 5f)
+                    {
+                        float cornerFactor = Mathf.InverseLerp(8f, 45f, turnAngle);
+                        float vertexTargetSpeed = Mathf.Lerp(cruiseSpeed, cornerSpeed, cornerFactor);
+
+                        float brakingDistance = Mathf.Max(0f, distanceTraveled - cornerApexBuffer);
+                        float maxEntrySpeed = Mathf.Sqrt(
+                            vertexTargetSpeed * vertexTargetSpeed +
+                            2f * effectiveBrake * brakingDistance
+                        );
+
+                        plannedSpeed = Mathf.Min(plannedSpeed, maxEntrySpeed);
+                    }
+                }
+
+                if (distanceTraveled >= previewDistance)
+                    break;
+
+                currentSegment = circuit.IsClosedLoop
+                    ? (currentSegment + 1) % segmentCount
+                    : currentSegment + 1;
+
+                currentPoint = vertexPos;
+            }
+
+            return plannedSpeed;
         }
 
         /// <summary>
         /// Проверяет препятствия тремя передними датчиками
-        /// Возвращает true, если обнаружено препятствие
-        /// Отдельно определяет наличие игрока
         /// </summary>
-        private bool TryDetectObstacle(out bool playerAhead)
+        private ObstacleInfo DetectObstacle(float distance)
         {
-            playerAhead = false;
+            ObstacleInfo info = new ObstacleInfo
+            {
+                closestDistance = float.PositiveInfinity,
+                obstacleForwardSpeed = cruiseSpeed
+            };
 
             Vector3 origin = transform.position + Vector3.up * sensorHeight + transform.forward * sensorForwardOffset;
-
-            float distance = Mathf.Clamp(minSensorDistance + vehicle.SpeedMps * sensorSpeedFactor, minSensorDistance, maxSensorDistance);
-
             Vector3 side = transform.right * sensorSideOffset;
 
-            bool obstacleDetected = false;
-            bool playerDetected = false;
-
-            // Левый датчик
-            if (ProbeObstacle(origin - side,distance, out bool leftPlayer))
+            if (ProbeObstacle(origin - side, distance, out bool leftPlayer, out float leftDist, out float leftSpeed, out Transform leftTf))
             {
-                obstacleDetected = true;
-                playerDetected |= leftPlayer;
+                info.detected = true;
+                info.leftHit = true;
+                info.playerAhead |= leftPlayer;
+                if (leftDist < info.closestDistance)
+                {
+                    info.closestDistance = leftDist;
+                    info.obstacleForwardSpeed = leftSpeed;
+                    info.obstacleTransform = leftTf;
+                }
             }
 
-            // Центральный датчик
-            if (ProbeObstacle(origin, distance, out bool centerPlayer))
+            if (ProbeObstacle(origin, distance, out bool centerPlayer, out float centerDist, out float centerSpeed, out Transform centerTf))
             {
-                obstacleDetected = true;
-                playerDetected |= centerPlayer;
+                info.detected = true;
+                info.centerHit = true;
+                info.playerAhead |= centerPlayer;
+                if (centerDist < info.closestDistance)
+                {
+                    info.closestDistance = centerDist;
+                    info.obstacleForwardSpeed = centerSpeed;
+                    info.obstacleTransform = centerTf;
+                }
             }
 
-            // Правый датчик
-            if (ProbeObstacle(origin + side, distance, out bool rightPlayer))
+            if (ProbeObstacle(origin + side, distance, out bool rightPlayer, out float rightDist, out float rightSpeed, out Transform rightTf))
             {
-                obstacleDetected = true;
-                playerDetected |= rightPlayer;
+                info.detected = true;
+                info.rightHit = true;
+                info.playerAhead |= rightPlayer;
+                if (rightDist < info.closestDistance)
+                {
+                    info.closestDistance = rightDist;
+                    info.obstacleForwardSpeed = rightSpeed;
+                    info.obstacleTransform = rightTf;
+                }
             }
 
-            playerAhead = playerDetected;
-
-            return obstacleDetected;
+            return info;
         }
 
         /// <summary>
         /// Проверяет пространство вокруг начала датчика
         /// и вдоль направления его движения
         /// </summary>
-        /// 
-        private bool ProbeObstacle(Vector3 origin,float distance,out bool isPlayer)
+        private bool ProbeObstacle(
+            Vector3 origin,
+            float distance,
+            out bool isPlayer,
+            out float hitDistance,
+            out float obstacleForwardSpeed,
+            out Transform obstacleTransform)
         {
             isPlayer = false;
+            hitDistance = float.PositiveInfinity;
+            obstacleForwardSpeed = 0f;
+            obstacleTransform = null;
 
             // Проверяем объекты непосредственно перед датчиком
-            Collider[] overlaps = Physics.OverlapSphere(origin,sensorRadius,obstacleMask,QueryTriggerInteraction.Ignore);
+            Collider[] overlaps = Physics.OverlapSphere(origin, sensorRadius, obstacleMask, QueryTriggerInteraction.Ignore);
 
             bool vehicleDetected = false;
 
             foreach (Collider collider in overlaps)
             {
-                if (!IsVehicleObstacle(collider))
+                if (!TryGetOtherVehicle(collider, out VehicleController otherVehicle))
                     continue;
 
                 vehicleDetected = true;
+                hitDistance = 0f;
+                obstacleForwardSpeed = Mathf.Max(0f, otherVehicle.ForwardSpeedMps);
+                obstacleTransform = otherVehicle.transform;
                 isPlayer |= IsPlayerCollider(collider);
             }
 
@@ -348,10 +615,13 @@ namespace GameAI.AI
                 return true;
 
             // Проверяем пространство впереди автомобиля
-            if (Physics.SphereCast(origin,sensorRadius,transform.forward,out RaycastHit hit,distance,obstacleMask,QueryTriggerInteraction.Ignore))
+            if (Physics.SphereCast(origin, sensorRadius, transform.forward, out RaycastHit hit, distance, obstacleMask, QueryTriggerInteraction.Ignore))
             {
-                if (IsVehicleObstacle(hit.collider))
+                if (TryGetOtherVehicle(hit.collider, out VehicleController otherVehicle))
                 {
+                    hitDistance = hit.distance;
+                    obstacleForwardSpeed = Mathf.Max(0f, otherVehicle.ForwardSpeedMps);
+                    obstacleTransform = otherVehicle.transform;
                     isPlayer |= IsPlayerCollider(hit.collider);
                     return true;
                 }
@@ -375,13 +645,14 @@ namespace GameAI.AI
         /// Проверяет, является ли обнаруженный объект другой машиной.
         /// Статические объекты трассы игнорируются
         /// </summary>
-        private bool IsVehicleObstacle(Collider collider)
+        private bool TryGetOtherVehicle(Collider collider, out VehicleController otherVehicle)
         {
+            otherVehicle = null;
+
             if (collider == null || IsOwnCollider(collider))
                 return false;
 
-            VehicleController otherVehicle = collider.GetComponentInParent<VehicleController>();
-
+            otherVehicle = collider.GetComponentInParent<VehicleController>();
             return otherVehicle != null && otherVehicle != vehicle;
         }
 
@@ -408,9 +679,9 @@ namespace GameAI.AI
         }
 
         /// <summary>
-        /// Начинает процедуру восстановления автомобиля
+        /// Начинает процедуру восстановления автомобиля с отворотом носа к трассе
         /// </summary>
-        private void StartRecovery()
+        private void StartRecovery(Vector3 localTarget, Vector3 nearestRoutePoint)
         {
             isRecovering = true;
 
@@ -420,9 +691,21 @@ namespace GameAI.AI
             recoveryStartForward = transform.forward;
 
             blockedTimer = 0f;
+            currentOvertakeOffset = 0f;
+            overtakeHoldTimer = 0f;
 
-            // Используем специальную команду заднего хода
-            vehicle.SetRecoveryInput(0f,recoveryBrake);
+            // При движении назад поворот руля противоположен желаемому направлению разворота носа
+            if (Mathf.Abs(localTarget.x) > 0.5f)
+            {
+                recoverySteering = localTarget.x > 0f ? -0.8f : 0.8f;
+            }
+            else
+            {
+                Vector3 localRouteCenter = transform.InverseTransformPoint(nearestRoutePoint);
+                recoverySteering = localRouteCenter.x >= 0f ? -0.8f : 0.8f;
+            }
+
+            vehicle.SetRecoveryInput(recoverySteering, recoveryBrake);
 
             Debug.Log(
                 "AI: Obstacle recovery started.",
@@ -433,19 +716,16 @@ namespace GameAI.AI
         /// <summary>
         /// Управляет движением назад при восстановлении
         /// </summary>
-
-        private void UpdateRecovery()
+        private void UpdateRecovery(float dt)
         {
-            recoveryTimer -= Time.deltaTime;
+            recoveryTimer -= dt;
 
             Vector3 displacement = recoveryStartPosition - transform.position;
-
-            displacement = Vector3.ProjectOnPlane(displacement,Vector3.up);
+            displacement = Vector3.ProjectOnPlane(displacement, Vector3.up);
 
             Vector3 forward = Vector3.ProjectOnPlane(recoveryStartForward, Vector3.up).normalized;
 
             float reverseDistance = Vector3.Dot(displacement, forward);
-
             bool movedEnough = reverseDistance >= minimumReverseDistance;
 
             if (movedEnough || recoveryTimer <= 0f)
@@ -456,7 +736,7 @@ namespace GameAI.AI
                 recoveryCooldownTimer = recoveryCooldown;
 
                 // Тормозим автомобиль после восстановления
-                vehicle.SetInput(0f,0f,1f,false);
+                vehicle.SetInput(0f, 0f, 1f, false);
 
                 if (movedEnough)
                 {
@@ -467,10 +747,8 @@ namespace GameAI.AI
                 }
                 else
                 {
-                    recoveryFailedForCurrentObstacle = true;
-
                     Debug.LogWarning(
-                        $"AI: Recovery failed. Only moved {reverseDistance:F2} units.",
+                        $"AI: Recovery finished early. Only moved {reverseDistance:F2} units.",
                         this
                     );
                 }
@@ -478,57 +756,52 @@ namespace GameAI.AI
                 return;
             }
 
-            // Продолжаем задний ход
-            vehicle.SetRecoveryInput(0f,recoveryBrake);
+            // Продолжаем задний ход с выворотом к центру трассы
+            vehicle.SetRecoveryInput(recoverySteering, recoveryBrake);
         }
 
         /// <summary>
-        /// Находит ближайший сегмент маршрута
-        /// и определяет целевую точку впереди автомобиля
+        /// Находит ближайший сегмент маршрута, проекцию и вектор вправо вдоль трассы
         /// </summary>
-        private bool TryGetLookAheadPoint(Vector3 position,float lookAhead,out Vector3 target)
+        private bool TryFindNearestPointOnCircuit(
+            Vector3 position,
+            out int nearestSegment,
+            out float nearestT,
+            out Vector3 nearestPoint,
+            out Vector3 nearestRight)
         {
-            target = Vector3.zero;
+            nearestSegment = -1;
+            nearestT = 0f;
+            nearestPoint = Vector3.zero;
+            nearestRight = Vector3.right;
 
             if (circuit == null || circuit.WaypointCount < 2)
                 return false;
 
             int pointCount = circuit.WaypointCount;
-
             int segmentCount = circuit.IsClosedLoop ? pointCount : pointCount - 1;
 
-            Vector3 planarPosition = new Vector3(position.x, 0f, position.z);
-
+            Vector3 planarPosition = Flatten(position);
             float minDistanceSquared = float.PositiveInfinity;
 
-            int nearestSegment = -1;
-            float nearestT = 0f;
-
-            // Поиск ближайшего сегмента маршрута
             for (int i = 0; i < segmentCount; i++)
             {
                 Transform startWaypoint = circuit.GetWaypoint(i);
-
                 Transform endWaypoint = circuit.GetWaypoint(i + 1);
 
                 if (startWaypoint == null || endWaypoint == null)
                     continue;
 
                 Vector3 start = Flatten(startWaypoint.position);
-
                 Vector3 end = Flatten(endWaypoint.position);
-
                 Vector3 segment = end - start;
 
                 float segmentLengthSquared = segment.sqrMagnitude;
-
                 if (segmentLengthSquared < 0.0001f)
                     continue;
 
                 float t = Mathf.Clamp01(Vector3.Dot(planarPosition - start, segment) / segmentLengthSquared);
-
                 Vector3 projection = start + segment * t;
-
                 float distanceSquared = (planarPosition - projection).sqrMagnitude;
 
                 if (distanceSquared < minDistanceSquared)
@@ -536,60 +809,81 @@ namespace GameAI.AI
                     minDistanceSquared = distanceSquared;
                     nearestSegment = i;
                     nearestT = t;
+                    nearestPoint = new Vector3(projection.x, position.y, projection.z);
+
+                    Vector3 segDir = segment / Mathf.Sqrt(segmentLengthSquared);
+                    nearestRight = new Vector3(segDir.z, 0f, -segDir.x);
                 }
             }
 
-            if (nearestSegment < 0)
+            return nearestSegment >= 0;
+        }
+
+        /// <summary>
+        /// Продвигается вперёд по маршруту на заданное расстояние Look Ahead с боковым смещением для обгона
+        /// </summary>
+        private bool TrySamplePointAhead(
+            int startSegment,
+            float startT,
+            float lookAhead,
+            float targetY,
+            float lateralOffset,
+            out Vector3 target)
+        {
+            target = Vector3.zero;
+
+            int pointCount = circuit.WaypointCount;
+            int segmentCount = circuit.IsClosedLoop ? pointCount : pointCount - 1;
+
+            Transform segStartWp = circuit.GetWaypoint(startSegment);
+            Transform segEndWp = circuit.GetWaypoint(startSegment + 1);
+            if (segStartWp == null || segEndWp == null)
                 return false;
 
-            // Находим проекцию автомобиля на ближайший сегмент
-            Vector3 segmentStart = Vector3.Lerp(Flatten(circuit.GetWaypoint(nearestSegment).position),Flatten(circuit.GetWaypoint(nearestSegment + 1).position),nearestT);
-
+            Vector3 segmentStart = Vector3.Lerp(Flatten(segStartWp.position), Flatten(segEndWp.position), startT);
             float remainingDistance = lookAhead;
+            int currentSegment = startSegment;
 
-            int currentSegment = nearestSegment;
-
-            // Продвигаемся вперёд по маршруту
-            // на заданное расстояние Look Ahead
             for (int step = 0; step < segmentCount; step++)
             {
                 Transform nextWaypoint = circuit.GetWaypoint(currentSegment + 1);
-
                 if (nextWaypoint == null)
                     return false;
 
                 Vector3 segmentEnd = Flatten(nextWaypoint.position);
-
-                float segmentLength = Vector3.Distance(segmentStart, segmentEnd);
+                Vector3 segmentVec = segmentEnd - segmentStart;
+                float segmentLength = segmentVec.magnitude;
 
                 if (segmentLength > 0.0001f)
                 {
                     if (remainingDistance <= segmentLength)
                     {
                         float t = remainingDistance / segmentLength;
+                        Vector3 point = Vector3.Lerp(segmentStart, segmentEnd, t);
 
-                        target = Vector3.Lerp(segmentStart,segmentEnd, t);
+                        if (Mathf.Abs(lateralOffset) > 0.01f)
+                        {
+                            Vector3 segDir = segmentVec / segmentLength;
+                            Vector3 segRight = new Vector3(segDir.z, 0f, -segDir.x);
+                            point += segRight * lateralOffset;
+                        }
 
-                        target.y = position.y;
-
+                        point.y = targetY;
+                        target = point;
                         return true;
                     }
 
                     remainingDistance -= segmentLength;
                 }
 
-                // Для незамкнутой трассы не выходим
-                // за последнюю контрольную точку.
                 if (!circuit.IsClosedLoop && currentSegment == segmentCount - 1)
                 {
                     target = segmentEnd;
-                    target.y = position.y;
-
+                    target.y = targetY;
                     return true;
                 }
 
                 currentSegment = (currentSegment + 1) % segmentCount;
-
                 segmentStart = segmentEnd;
             }
 
@@ -598,7 +892,7 @@ namespace GameAI.AI
 
         private static Vector3 Flatten(Vector3 position)
         {
-            return new Vector3(position.x,0f,position.z);
+            return new Vector3(position.x, 0f, position.z);
         }
 
         private void OnDisable()
@@ -618,46 +912,27 @@ namespace GameAI.AI
             if (hasTarget)
             {
                 Gizmos.color = Color.yellow;
-
-                Gizmos.DrawSphere(currentTarget,0.4f);
-
-                Gizmos.DrawLine(transform.position,currentTarget);
+                Gizmos.DrawSphere(currentTarget, 0.4f);
+                Gizmos.DrawLine(transform.position, currentTarget);
             }
 
             Vector3 origin = transform.position + Vector3.up * sensorHeight + transform.forward * sensorForwardOffset;
-
             Vector3 side = transform.right * sensorSideOffset;
-
-            float distance = maxSensorDistance;
+            float distance = Application.isPlaying ? GetCurrentSensorDistance() : maxSensorDistance;
 
             Gizmos.color = Color.red;
 
             // Левый датчик
             Gizmos.DrawLine(origin - side, origin - side + transform.forward * distance);
-
-            Gizmos.DrawWireSphere(origin - side + transform.forward * distance,sensorRadius);
+            Gizmos.DrawWireSphere(origin - side + transform.forward * distance, sensorRadius);
 
             // Центральный датчик
-            Gizmos.DrawLine(
-                origin,
-                origin + transform.forward * distance
-            );
-
-            Gizmos.DrawWireSphere(
-                origin + transform.forward * distance,
-                sensorRadius
-            );
+            Gizmos.DrawLine(origin, origin + transform.forward * distance);
+            Gizmos.DrawWireSphere(origin + transform.forward * distance, sensorRadius);
 
             // Правый датчик
-            Gizmos.DrawLine(
-                origin + side,
-                origin + side + transform.forward * distance
-            );
-
-            Gizmos.DrawWireSphere(
-                origin + side + transform.forward * distance,
-                sensorRadius
-            );
+            Gizmos.DrawLine(origin + side, origin + side + transform.forward * distance);
+            Gizmos.DrawWireSphere(origin + side + transform.forward * distance, sensorRadius);
         }
     }
 }

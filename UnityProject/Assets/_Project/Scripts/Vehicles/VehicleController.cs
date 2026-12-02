@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 namespace GameAI.Vehicles
@@ -19,7 +18,7 @@ namespace GameAI.Vehicles
         private float maxReverseSpeed = 8f;
 
         [SerializeField, Min(0f)]
-        private float brakeDeceleration = 22f;
+        private float brakeDeceleration = 25f;
 
         [SerializeField, Min(0f)]
         private float rollingResistance = 0.2f;
@@ -27,13 +26,16 @@ namespace GameAI.Vehicles
         [Header("Steering Settings")]
 
         [SerializeField, Min(0f)]
-        private float maxSteerDegreesPerSecond = 100f;
+        private float maxSteerDegreesPerSecond = 115f;
 
         [SerializeField, Min(0.1f)]
-        private float steeringReferenceSpeed = 6f;
+        private float steeringReferenceSpeed = 5f;
 
         [SerializeField, Min(0f)]
-        private float lateralGrip = 5f;
+        private float lateralGrip = 10f;
+
+        [SerializeField, Min(1f)]
+        private float angularResponsiveness = 25f;
 
         private Rigidbody rb;
 
@@ -44,6 +46,14 @@ namespace GameAI.Vehicles
         private float recoveryReverseInput;
 
         private bool allowReverse = true;
+
+        public float Acceleration => acceleration;
+        public float MaxSpeed => maxSpeed;
+        public float BrakeDeceleration => brakeDeceleration;
+        public float MaxSteerDegreesPerSecond => maxSteerDegreesPerSecond;
+        public float SteeringReferenceSpeed => steeringReferenceSpeed;
+        public float LateralGrip => lateralGrip;
+        public float LinearDrag => rb != null ? rb.drag : 0f;
 
         public float SpeedMps
         {
@@ -64,15 +74,15 @@ namespace GameAI.Vehicles
                     return 0f;
 
                 Vector3 planarVelocity = Vector3.ProjectOnPlane(rb.velocity, Vector3.up);
+                Vector3 forward = GetPlanarForward();
 
-                return Vector3.Dot(planarVelocity, transform.forward);
+                return Vector3.Dot(planarVelocity, forward);
             }
         }
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
-
             rb.centerOfMass = new Vector3(0f, -0.2f, 0f);
         }
 
@@ -116,118 +126,142 @@ namespace GameAI.Vehicles
             if (rb == null)
                 return;
 
+            Vector3 forward = GetPlanarForward();
+            Vector3 right = GetPlanarRight();
+
             Vector3 planarVelocity = Vector3.ProjectOnPlane(rb.velocity, Vector3.up);
+            float forwardSpeed = Vector3.Dot(planarVelocity, forward);
+            float lateralSpeed = Vector3.Dot(planarVelocity, right);
 
-            float forwardSpeed = Vector3.Dot(planarVelocity, transform.forward);
-
-            //РЕЖИМ ВОССТАНОВЛЕНИЯ
+            // РЕЖИМ ВОССТАНОВЛЕНИЯ
             if (recoveryReverseInput > 0.001f)
             {
-                // Сначала полностью останавливаем
-                // автомобиль, если он ещё движется вперёд
                 if (forwardSpeed > 0.1f)
                 {
-                    ApplyBraking(1f, forwardSpeed);
+                    ApplyBraking(1f, forwardSpeed, forward);
                 }
                 else
                 {
-                    ApplyReverse(recoveryReverseInput,forwardSpeed);
+                    ApplyReverse(recoveryReverseInput, forwardSpeed, forward);
                 }
             }
-
-            // ОБЫЧНЫЙ РАЗГОН ВПЕРЁД
-            else if (throttleInput > 0.001f)
-            {
-                if (forwardSpeed < -0.1f)
-                {
-                    ApplyBraking(throttleInput, forwardSpeed);
-                }
-                else if (forwardSpeed < maxSpeed)
-                {
-                    float speedRoom = Mathf.Clamp01((maxSpeed - forwardSpeed) / 2f);
-
-                    rb.AddForce(transform.forward * acceleration * throttleInput * speedRoom, ForceMode.Acceleration);
-                }
-            }
-
-            // ОБЫЧНОЕ ТОРМОЖЕНИЕ И ЗАДНИЙ ХОД ИГРОКА
-            else if (brakeInput > 0.001f)
+            // ТОРМОЖЕНИЕ И ЗАДНИЙ ХОД (тормоз имеет приоритет над газом)
+            else if (brakeInput > 0.001f && brakeInput >= throttleInput)
             {
                 if (forwardSpeed > 0.1f)
                 {
-                    ApplyBraking(brakeInput, forwardSpeed);
+                    ApplyBraking(brakeInput, forwardSpeed, forward);
                 }
                 else if (forwardSpeed < -0.1f)
                 {
                     if (allowReverse && forwardSpeed > -maxReverseSpeed)
                     {
-                        ApplyReverse(brakeInput, forwardSpeed);
+                        ApplyReverse(brakeInput, forwardSpeed, forward);
                     }
-                    else
+                    else if (!allowReverse)
                     {
-                        ApplyBraking(brakeInput, forwardSpeed);
+                        ApplyBraking(brakeInput, forwardSpeed, forward);
                     }
                 }
                 else if (allowReverse)
                 {
-                    ApplyReverse(brakeInput,forwardSpeed);
+                    ApplyReverse(brakeInput, forwardSpeed, forward);
+                }
+                else
+                {
+                    // Полная остановка остаточного скольжения при запрете заднего хода
+                    ApplyBraking(brakeInput, forwardSpeed, forward);
                 }
             }
-
+            // ОБЫЧНЫЙ РАЗГОН ВПЕРЁД
+            else if (throttleInput > 0.001f)
+            {
+                if (forwardSpeed < -0.1f)
+                {
+                    ApplyBraking(throttleInput, forwardSpeed, forward);
+                }
+                else if (forwardSpeed < maxSpeed)
+                {
+                    float speedRoom = Mathf.Clamp01((maxSpeed - forwardSpeed) / 2f);
+                    rb.AddForce(forward * (acceleration * throttleInput * speedRoom), ForceMode.Acceleration);
+                }
+                else
+                {
+                    // Мягкое гашение превышения максимальной скорости (например, после толчка)
+                    rb.AddForce(-forward * ((forwardSpeed - maxSpeed) * 2f), ForceMode.Acceleration);
+                }
+            }
             // ЕСТЕСТВЕННОЕ ЗАМЕДЛЕНИЕ
             else
             {
-                rb.AddForce(-transform.forward * forwardSpeed * rollingResistance, ForceMode.Acceleration);
+                if (Mathf.Abs(forwardSpeed) > 0.05f)
+                {
+                    rb.AddForce(-forward * (forwardSpeed * rollingResistance), ForceMode.Acceleration);
+                }
+                else if (Mathf.Abs(forwardSpeed) > 0.001f)
+                {
+                    ApplyBraking(0.25f, forwardSpeed, forward);
+                }
             }
 
-            // УМЕНЬШЕНИЕ БОКОВОГО СКОЛЬЖЕНИЯ
-            Vector3 lateralVelocity = Vector3.Project(planarVelocity,transform.right);
+            // УМЕНЬШЕНИЕ БОКОВОГО СКОЛЬЖЕНИЯ (с защитой от численной раскачки)
+            float maxSafeGrip = 0.9f / Time.fixedDeltaTime;
+            float effectiveGrip = Mathf.Min(lateralGrip, maxSafeGrip);
+            rb.AddForce(-right * (lateralSpeed * effectiveGrip), ForceMode.Acceleration);
 
-            rb.AddForce(-lateralVelocity * lateralGrip,ForceMode.Acceleration);
+            // УПРАВЛЕНИЕ ПОВОРОТОМ ЧЕРЕЗ ANGULAR VELOCITY
+            // Не конфликтует со столкновениями в PhysX и гасит закручивание после удара о барьер
+            float absForwardSpeed = Mathf.Abs(forwardSpeed);
+            float steeringFactor = Mathf.Clamp01(absForwardSpeed / steeringReferenceSpeed);
+            float direction = absForwardSpeed > 0.05f ? Mathf.Sign(forwardSpeed) : 0f;
 
-            // УПРАВЛЕНИЕ ПОВОРОТОМ
-            float steeringFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / steeringReferenceSpeed
-            );
+            float targetYawRateRad = steeringInput * maxSteerDegreesPerSecond * Mathf.Deg2Rad * steeringFactor * direction;
 
-            float direction = Mathf.Abs(forwardSpeed) > 0.05f ? Mathf.Sign(forwardSpeed) : 0f;
+            Vector3 angVel = rb.angularVelocity;
+            angVel.x = 0f;
+            angVel.z = 0f;
+            angVel.y = Mathf.MoveTowards(angVel.y, targetYawRateRad, angularResponsiveness * Time.fixedDeltaTime);
+            rb.angularVelocity = angVel;
+        }
 
-            float yawDelta = steeringInput * maxSteerDegreesPerSecond * steeringFactor * direction * Time.fixedDeltaTime;
+        private Vector3 GetPlanarForward()
+        {
+            Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            return forward.sqrMagnitude > 0.0001f ? forward.normalized : transform.forward;
+        }
 
-            if (Mathf.Abs(yawDelta) > 0.0001f)
-            {
-                rb.MoveRotation(rb.rotation * Quaternion.Euler(0f, yawDelta, 0f));
-            }
+        private Vector3 GetPlanarRight()
+        {
+            Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
+            return right.sqrMagnitude > 0.0001f ? right.normalized : transform.right;
         }
 
         /// <summary>
         /// Разгон назад с ограничением максимальной скорости
         /// </summary>
-        private void ApplyReverse(float input,float forwardSpeed)
+        private void ApplyReverse(float input, float forwardSpeed, Vector3 forward)
         {
             if (forwardSpeed <= -maxReverseSpeed)
                 return;
 
             float speedRoom = Mathf.Clamp01((maxReverseSpeed + forwardSpeed) / 2f);
-
-            rb.AddForce(-transform.forward * acceleration * input * speedRoom, ForceMode.Acceleration);
+            rb.AddForce(-forward * (acceleration * input * speedRoom), ForceMode.Acceleration);
         }
 
         /// <summary>
         /// Торможение без чрезмерного изменения скорости
         /// за один физический шаг
         /// </summary>
-        private void ApplyBraking(float input,float forwardSpeed)
+        private void ApplyBraking(float input, float forwardSpeed, Vector3 forward)
         {
             if (Mathf.Abs(forwardSpeed) < 0.001f)
                 return;
 
             float requestedDeceleration = brakeDeceleration * input;
-
             float safeDeceleration = Mathf.Abs(forwardSpeed) / Time.fixedDeltaTime;
-
             float actualDeceleration = Mathf.Min(requestedDeceleration, safeDeceleration);
 
-            rb.AddForce(-transform.forward * Mathf.Sign(forwardSpeed) * actualDeceleration,ForceMode.Acceleration);
+            rb.AddForce(-forward * (Mathf.Sign(forwardSpeed) * actualDeceleration), ForceMode.Acceleration);
         }
     }
 }
